@@ -20,9 +20,9 @@ const DEFAULT_BLESSING = {
   to: 'TO: 亲爱的小王',
   lines: [
     '2027 元旦快乐！',
-    '线条小狗、布布一二与建议猫已就位，',
-    '邀你共度元旦三天小长假，',
-    '一起干饭逛吃放烟花，快乐满格！',
+    '线条小狗、一二布布与 Jellycat，',
+    '陪你花灯飘雪摇橹泡温泉，',
+    '杭州 3.5 天快乐出发！',
   ],
 };
 
@@ -526,7 +526,7 @@ export class Controls {
   }
 
   updateStatus({ count, ms, mode, theme, fps }) {
-    const sculptureNames = { tree: '星愿树', puppy: '线条小狗', bears: '布布一二', cat: '建议Cat' };
+    const sculptureNames = { tree: '星愿树', puppy: '线条小狗', bears: '一二布布', jellycat: 'Jellycat' };
     const modeText =
       mode === 'SCATTER'
         ? '星云画廊'

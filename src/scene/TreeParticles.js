@@ -1172,7 +1172,8 @@ export class TreeParticles {
   }
 
   _getSculptureBuffers(sculptureId) {
-    const id = ['tree', 'puppy', 'bears', 'cat'].includes(sculptureId) ? sculptureId : 'tree';
+    const normalized = sculptureId === 'cat' ? 'jellycat' : sculptureId;
+    const id = ['tree', 'puppy', 'bears', 'jellycat'].includes(normalized) ? normalized : 'tree';
     if (!this._sculptureCache.has(id)) {
       this._sculptureCache.set(id, buildMascotSculptureData(id, this._treeBodyIndices.length));
     }
@@ -1217,7 +1218,8 @@ export class TreeParticles {
   }
 
   setSculpture(sculptureId) {
-    const nextId = ['tree', 'puppy', 'bears', 'cat'].includes(sculptureId) ? sculptureId : 'tree';
+    const normalized = sculptureId === 'cat' ? 'jellycat' : sculptureId;
+    const nextId = ['tree', 'puppy', 'bears', 'jellycat'].includes(normalized) ? normalized : 'tree';
     if (nextId === this.targetSculptureId && !this.sculptureMorphing) return false;
     const posAttr = this.geometry.getAttribute('position');
     const tgtPosAttr = this.geometry.getAttribute('aTargetPos');

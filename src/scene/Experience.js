@@ -418,7 +418,8 @@ export class Experience {
   }
 
   setSculpture(sculptureId, { focusCamera = true } = {}) {
-    const nextId = ['tree', 'puppy', 'bears', 'cat'].includes(sculptureId) ? sculptureId : 'tree';
+    const normalized = sculptureId === 'cat' ? 'jellycat' : sculptureId;
+    const nextId = ['tree', 'puppy', 'bears', 'jellycat'].includes(normalized) ? normalized : 'tree';
     if (this.mode !== 'TREE') {
       this.setMode('TREE');
     }

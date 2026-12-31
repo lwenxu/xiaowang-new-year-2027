@@ -6,6 +6,7 @@ import {
   MASCOT_ACTORS,
   DODGE_REACTIONS,
   DEFAULT_GALLERY_CARDS,
+  BUDGET_SUMMARY,
 } from '../src/config/invitation.js';
 import { THEMES } from '../src/config/themes.js';
 import { buildMascotSculptureData } from '../src/scene/MascotSculptures.js';
@@ -32,8 +33,8 @@ test('Aliyun OSS CDN helper prefers OSS Beijing on GitHub Pages and falls back l
   ]);
 });
 
-test('3D mascot particle sculptures generate valid finite coordinates and HDR custom colors for puppy, bears, and cat', () => {
-  for (const id of ['puppy', 'bears', 'cat']) {
+test('3D mascot particle sculptures generate valid finite coordinates and HDR custom colors for puppy, bears, and jellycat', () => {
+  for (const id of ['puppy', 'bears', 'jellycat']) {
     const data = buildMascotSculptureData(id, 400);
     assert.equal(data.positions.length, 1200);
     assert.equal(data.colors.length, 1600);
@@ -46,7 +47,7 @@ test('3D mascot particle sculptures generate valid finite coordinates and HDR cu
   }
 });
 
-test('TreeParticles morphs smoothly between tree and 3D mascot sculptures without losing particle count', () => {
+test('TreeParticles morphs smoothly between tree and authentic IP 3D sculptures without losing particle count', () => {
   const tp = new TreeParticles(THEMES.newYearLantern);
   const count = tp.rebuild(0.08, 1.14);
   assert.ok(count > 5000);
@@ -64,19 +65,23 @@ test('TreeParticles morphs smoothly between tree and 3D mascot sculptures withou
   tp.update(1.5, 3.3, 500, 0, 1);
   assert.equal(tp.sculptureId, 'bears');
 
-  assert.equal(tp.setSculpture('cat'), true);
+  assert.equal(tp.setSculpture('jellycat'), true);
   tp.update(1.5, 4.8, 500, 0, 1);
-  assert.equal(tp.sculptureId, 'cat');
+  assert.equal(tp.sculptureId, 'jellycat');
 
   tp.dispose();
 });
 
-test('Xiao Wang 2027 New Year invitation covers intro, 3 holiday days, RSVP, 3 mascots, and 7 gallery cards', () => {
+test('Xiao Wang 2027 Hangzhou 3.5-day itinerary covers intro, eve, 3 days, RSVP, budget summary, 3 IPs, and 7 gallery cards', () => {
   assert.deepEqual(
     INVITATION_CHAPTERS.map((c) => c.id),
-    ['intro', 'day1', 'day2', 'day3', 'rsvp']
+    ['intro', 'eve', 'day1', 'day2', 'day3', 'rsvp']
   );
-  assert.equal(MASCOT_ACTORS.length, 3);
+  assert.deepEqual(
+    MASCOT_ACTORS.map((m) => m.id),
+    ['puppy', 'bears', 'jellycat']
+  );
+  assert.equal(BUDGET_SUMMARY.length, 4);
   assert.equal(DODGE_REACTIONS.at(-1).surrender, true);
   assert.equal(DEFAULT_GALLERY_CARDS.length, 7);
 });

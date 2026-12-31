@@ -143,11 +143,16 @@ async function publishBranch(branch, files, message, blobCache) {
 async function ensurePages() {
   const existing = await ghApi(`/repos/${OWNER}/${REPO}/pages`, { allow404: true });
   if (!existing) {
-    await ghApi(`/repos/${OWNER}/${REPO}/pages`, {
-      method: 'POST',
-      body: { source: { branch: 'gh-pages', path: '/' } },
-    });
-    console.log(`GitHub Pages enabled on branch 'gh-pages' -> ${PAGES_URL}`);
+    try {
+      await ghApi(`/repos/${OWNER}/${REPO}/pages`, {
+        method: 'POST',
+        body: { source: { branch: 'gh-pages', path: '/' } },
+      });
+      console.log(`GitHub Pages enabled on branch 'gh-pages' -> ${PAGES_URL}`);
+    } catch (err) {
+      if (!String(err.message).includes('(409)')) throw err;
+      console.log(`GitHub Pages already enabled -> ${PAGES_URL}`);
+    }
   } else {
     await ghApi(`/repos/${OWNER}/${REPO}/pages`, {
       method: 'PUT',

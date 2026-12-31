@@ -113,7 +113,7 @@ async function start() {
       // 开场完成后，三大萌宠欢呼打招呼并等待小王互动
       const welcome = experience.pokeMascot('puppy');
       if (welcome) {
-        invitation?.showMascotBubble('🐶 线条小狗来信', '小王！翻看元旦三天邀请函，或戳戳我们几个玩呀～', 5200);
+        invitation?.showMascotBubble('🐶 线条小狗来信', '小王！翻看杭州 3.5 天跨年元旦攻略，或戳戳我们几个玩呀～', 5200);
       }
       syncPlayback();
       handController.schedulePreload();

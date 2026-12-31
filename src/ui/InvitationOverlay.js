@@ -4,11 +4,12 @@ import {
   SCULPTURE_MODES,
   INVITATION_CHAPTERS,
   DODGE_REACTIONS,
+  BUDGET_SUMMARY,
 } from '../config/invitation.js';
 import { applyImageWithFallback, loadImageWithFallback } from '../config/cdn.js';
 
-const STORAGE_PICKS_KEY = 'xiaowang_ny2027_picks_v1';
-const STORAGE_RSVP_KEY = 'xiaowang_ny2027_rsvp_v1';
+const STORAGE_PICKS_KEY = 'xiaowang_ny2027_picks_v2';
+const STORAGE_RSVP_KEY = 'xiaowang_ny2027_rsvp_v2';
 
 function defaultPickedSet() {
   const set = new Set();
@@ -106,58 +107,44 @@ async function renderVipPassCanvas({ pickedIds, note }) {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd584';
   ctx.font = '600 22px system-ui, -apple-system, "PingFang SC", sans-serif';
-  ctx.fillText('✦  2027 NEW YEAR HOLIDAY · VIP PASS  ✦', W / 2, 114);
+  ctx.fillText('✦  2027 HANGZHOU NEW YEAR · VIP PASS  ✦', W / 2, 108);
 
   ctx.fillStyle = '#fff5e6';
-  ctx.font = '800 50px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
-  ctx.fillText(`致${INVITE_RECIPIENT} · 元旦三天快乐通行证`, W / 2, 184);
+  ctx.font = '800 46px "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
+  ctx.fillText(`致${INVITE_RECIPIENT} · 杭州跨年 3.5 天通行证`, W / 2, 174);
 
   ctx.fillStyle = 'rgba(255, 232, 200, 0.80)';
-  ctx.font = '500 23px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('2027.01.01 (周五) — 2027.01.03 (周日)  ·  全勤赴约有效', W / 2, 230);
+  ctx.font = '500 21px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText('2026.12.31 晚 — 2027.01.03  ·  零绕路高性价比全勤有效', W / 2, 218);
 
-  // 4. 加载三大萌宠透明立绘并排展示
+  // 4. 加载三大萌宠透明立绘并排展示（线条小狗 / 一二布布 / Jellycat）
   const stickerPaths = [
     'images/sticker-puppy.png',
     'images/sticker-bubu-yier.png',
-    'images/sticker-advice-cat.png',
+    'images/sticker-jellycat.png',
   ];
   const loaded = await Promise.all(
     stickerPaths.map((p) => loadImageWithFallback(p).then((r) => r.img).catch(() => null))
   );
-  const slotXs = [215, 450, 685];
+  const slotXs = [206, 450, 694];
   loaded.forEach((img, idx) => {
     const cx = slotXs[idx];
-    const cy = 374;
-    const halo = ctx.createRadialGradient(cx, cy, 18, cx, cy, 118);
+    const cy = 342;
+    const halo = ctx.createRadialGradient(cx, cy, 18, cx, cy, 108);
     halo.addColorStop(0, idx === 1 ? 'rgba(255, 162, 198, 0.34)' : 'rgba(255, 213, 132, 0.30)');
     halo.addColorStop(1, 'rgba(255, 213, 132, 0)');
     ctx.fillStyle = halo;
     ctx.beginPath();
-    ctx.arc(cx, cy, 118, 0, Math.PI * 2);
+    ctx.arc(cx, cy, 108, 0, Math.PI * 2);
     ctx.fill();
     if (img) {
-      const sz = idx === 1 ? 215 : 206;
+      const sz = idx === 2 ? 216 : 194;
       ctx.drawImage(img, cx - sz / 2, cy - sz / 2, sz, sz);
-      // 给通行证上的「建议 Cat」木牌也题上清晰文字
-      if (idx === 2) {
-        ctx.save();
-        const scale = sz / 640;
-        ctx.translate(cx - sz / 2 + 490 * scale, cy - sz / 2 + 236 * scale);
-        ctx.rotate(0.21);
-        ctx.textAlign = 'center';
-        ctx.textBaseline = 'middle';
-        ctx.fillStyle = '#5a321a';
-        ctx.font = '800 10.5px "PingFang SC", "Microsoft YaHei", sans-serif';
-        ctx.fillText('建议', 0, -5.5);
-        ctx.fillText('一起玩!', 0, 6.5);
-        ctx.restore();
-      }
     }
   });
 
   // 票券虚线分割线 + 左右半圆撕口
-  const splitY = 516;
+  const splitY = 468;
   ctx.save();
   ctx.setLineDash([10, 10]);
   ctx.strokeStyle = 'rgba(255, 213, 132, 0.42)';
@@ -178,15 +165,15 @@ async function renderVipPassCanvas({ pickedIds, note }) {
     ctx.stroke();
   }
 
-  // 5. 三天精选行程卡片
+  // 5. 四段杭州 3.5 天精选行程卡片（今晚 12.31 + Day 1 + Day 2 + Day 3）
   const dayChapters = INVITATION_CHAPTERS.filter((c) => c.activities);
-  let y = 556;
+  let y = 500;
   for (const ch of dayChapters) {
     const picked = ch.activities.filter((a) => pickedIds.has(a.id));
     const list = picked.length ? picked : ch.activities.slice(0, 2);
-    const boxH = 148;
+    const boxH = 128;
 
-    roundRectPath(ctx, 84, y, W - 168, boxH, 20);
+    roundRectPath(ctx, 76, y, W - 152, boxH, 18);
     ctx.fillStyle = 'rgba(255, 240, 220, 0.065)';
     ctx.fill();
     ctx.strokeStyle = 'rgba(255, 213, 132, 0.24)';
@@ -195,28 +182,22 @@ async function renderVipPassCanvas({ pickedIds, note }) {
 
     ctx.textAlign = 'left';
     ctx.fillStyle = '#ffd584';
-    ctx.font = '700 24px "PingFang SC", "Microsoft YaHei", sans-serif';
-    ctx.fillText(`${ch.dateBadge}  ·  ${ch.mascotTag}`, 112, y + 44);
+    ctx.font = '700 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+    ctx.fillText(`${ch.dateBadge}  ·  ${ch.title}`, 102, y + 38);
 
     ctx.fillStyle = '#fff3e4';
-    ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-    const summary = list.map((a) => `${a.icon} ${a.label}`).join('   ');
-    // 简单两行换行，避免超出票面
-    if (ctx.measureText(summary).width <= W - 224) {
-      ctx.fillText(summary, 112, y + 92);
-    } else {
-      const half = Math.ceil(list.length / 2);
-      const line1 = list.slice(0, half).map((a) => `${a.icon} ${a.label}`).join('   ');
-      const line2 = list.slice(half).map((a) => `${a.icon} ${a.label}`).join('   ');
-      ctx.fillText(line1, 112, y + 84);
-      ctx.fillText(line2, 112, y + 120);
-    }
-    y += boxH + 20;
+    ctx.font = '500 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+    const itemsText = list.map((a) => `${a.icon} ${a.label.replace(/（.*?）/g, '')}`);
+    const line1 = itemsText.slice(0, 2).join('   ');
+    const line2 = itemsText.slice(2, 4).join('   ');
+    ctx.fillText(line1, 102, y + 76);
+    if (line2) ctx.fillText(line2, 102, y + 108);
+    y += boxH + 14;
   }
 
   // 6. 备注条与底部盖章
-  const footerY = y + 10;
-  roundRectPath(ctx, 84, footerY, W - 168, 92, 16);
+  const footerY = y + 8;
+  roundRectPath(ctx, 76, footerY, W - 152, 92, 16);
   ctx.fillStyle = 'rgba(255, 110, 108, 0.12)';
   ctx.fill();
   ctx.strokeStyle = 'rgba(255, 140, 136, 0.35)';
@@ -225,41 +206,41 @@ async function renderVipPassCanvas({ pickedIds, note }) {
 
   ctx.textAlign = 'left';
   ctx.fillStyle = '#ffbfa8';
-  ctx.font = '600 20px "PingFang SC", "Microsoft YaHei", sans-serif';
-  ctx.fillText('💌 小王的元旦许愿留言：', 110, footerY + 36);
+  ctx.font = '600 19px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.fillText('💌 小王的跨年许愿留言（双人 3.5 天全包预估 ¥1,690–1,980）：', 102, footerY + 35);
   ctx.fillStyle = '#fff5e6';
-  ctx.font = '500 22px "PingFang SC", "Microsoft YaHei", sans-serif';
-  const noteText = (note || '').trim() || '三天假期全勤就位！好吃好玩的统统安排上～';
-  ctx.fillText(noteText.slice(0, 32), 110, footerY + 72);
+  ctx.font = '500 20px "PingFang SC", "Microsoft YaHei", sans-serif';
+  const noteText = (note || '').trim() || '今晚 18:00 出发！花灯飘雪摇橹温泉全拿下～';
+  ctx.fillText(noteText.slice(0, 26), 102, footerY + 71);
 
   // 红色鎏金认证印章
   ctx.save();
-  ctx.translate(W - 178, footerY + 46);
+  ctx.translate(W - 172, footerY + 46);
   ctx.rotate(-0.22);
   ctx.beginPath();
-  ctx.arc(0, 0, 62, 0, Math.PI * 2);
+  ctx.arc(0, 0, 58, 0, Math.PI * 2);
   ctx.fillStyle = 'rgba(255, 86, 86, 0.18)';
   ctx.fill();
   ctx.lineWidth = 3.5;
   ctx.strokeStyle = '#ff7b78';
   ctx.stroke();
   ctx.beginPath();
-  ctx.arc(0, 0, 52, 0, Math.PI * 2);
+  ctx.arc(0, 0, 48, 0, Math.PI * 2);
   ctx.lineWidth = 1.2;
   ctx.stroke();
   ctx.textAlign = 'center';
   ctx.fillStyle = '#ffd584';
-  ctx.font = '800 22px "PingFang SC", "Microsoft YaHei", sans-serif';
+  ctx.font = '800 21px "PingFang SC", "Microsoft YaHei", sans-serif';
   ctx.fillText('已签收赴约', 0, -4);
   ctx.fillStyle = '#ff9a96';
-  ctx.font = '700 16px system-ui, sans-serif';
-  ctx.fillText('2027 VIP ✓', 0, 22);
+  ctx.font = '700 15px system-ui, sans-serif';
+  ctx.fillText('2027 VIP ✓', 0, 21);
   ctx.restore();
 
   ctx.textAlign = 'center';
   ctx.fillStyle = 'rgba(255, 224, 184, 0.56)';
   ctx.font = '500 18px system-ui, "PingFang SC", sans-serif';
-  ctx.fillText('线条小狗 · 布布和一二 · 建议 Cat 联合盖章签发  |  截图发给我即可锁座！', W / 2, H - 72);
+  ctx.fillText('线条小狗 · 一二布布 · Jellycat 联合盖章签发  |  截图发给我即可锁座！', W / 2, H - 68);
 
   return canvas;
 }
@@ -624,11 +605,18 @@ export class InvitationOverlay {
       }
     }
 
-    // 4. 每日可勾选行程清单
+    // 4. 每日可勾选行程清单（含时间节点与省钱预算条）
     if (ch.activities) {
+      if (ch.budgetBadge) {
+        const bPill = document.createElement('div');
+        bPill.className = 'invite-budget-pill';
+        bPill.textContent = ch.budgetBadge;
+        container.appendChild(bPill);
+      }
+
       const sectionHead = document.createElement('div');
       sectionHead.className = 'invite-list-head';
-      sectionHead.innerHTML = `<span>挑选你想玩的项目（会自动印在通行证上）</span>`;
+      sectionHead.innerHTML = `<span>点击可勾选/调整，自动同步到专属通行证</span>`;
       container.appendChild(sectionHead);
 
       const list = document.createElement('div');
@@ -639,10 +627,11 @@ export class InvitationOverlay {
         btn.type = 'button';
         btn.className = `invite-act-item${checked ? ' is-picked' : ''}`;
         btn.setAttribute('aria-pressed', String(checked));
+        const timeTag = act.time ? `<span class="act-time">${act.time}</span>` : '';
         btn.innerHTML = `
           <span class="act-ico">${act.icon}</span>
           <span class="act-copy">
-            <strong>${act.label}</strong>
+            <span class="act-head-line">${timeTag}<strong>${act.label}</strong></span>
             <small>${act.sub}</small>
           </span>
           <span class="act-check" aria-hidden="true">${checked ? '✓' : '+'}</span>
@@ -665,12 +654,30 @@ export class InvitationOverlay {
       container.appendChild(list);
     }
 
-    // 5. 签收赴约终章（含调皮逃跑按钮 & 盛大烟花 & VIP 通行证）
+    // 5. 签收赴约终章（含 3.5 天双人精打细算总账 & 调皮逃跑按钮 & 盛大烟花 & VIP 通行证）
     if (ch.id === 'rsvp') {
+      const budgetCard = document.createElement('div');
+      budgetCard.className = 'rsvp-budget-card';
+      budgetCard.innerHTML = `
+        <div class="rsvp-budget-head">💰 双人总花销明细（精打细算版）</div>
+        ${BUDGET_SUMMARY.map((b) => `
+          <div class="rsvp-budget-row">
+            <span class="rsvp-b-day">${b.label}</span>
+            <span class="rsvp-b-detail">${b.detail}</span>
+            <strong class="rsvp-b-cost">${b.cost}</strong>
+          </div>
+        `).join('')}
+        <div class="rsvp-budget-total">
+          <span>3.5 天吃喝玩乐泡全包（*山姆另算）</span>
+          <strong>约 ¥1,690–1,980（人均 ¥845–990）</strong>
+        </div>
+      `;
+      container.appendChild(budgetCard);
+
       const count = this.pickedIds.size;
       const summaryPill = document.createElement('div');
       summaryPill.className = 'rsvp-summary-pill';
-      summaryPill.innerHTML = `<span>✨ 小王已 pick <strong>${count}</strong> 项元旦必玩项目</span>`;
+      summaryPill.innerHTML = `<span>✨ 小王已锁定 <strong>${count}</strong> 项跨年元旦打卡计划</span>`;
       container.appendChild(summaryPill);
 
       const noteWrap = document.createElement('label');
@@ -680,7 +687,7 @@ export class InvitationOverlay {
       noteInput.type = 'text';
       noteInput.maxLength = 32;
       noteInput.className = 'rsvp-note-input';
-      noteInput.placeholder = '比如：我要吃红油火锅 + 看喜剧片！';
+      noteInput.placeholder = '比如：今晚 18:00 准时出发，我要吃爆汤源榴莲！';
       noteInput.value = this.rsvp.note || '';
       noteInput.addEventListener('input', () => {
         this.rsvp.note = noteInput.value;
@@ -700,8 +707,8 @@ export class InvitationOverlay {
       acceptBtn.type = 'button';
       acceptBtn.className = 'rsvp-btn-accept';
       acceptBtn.textContent = this.rsvp.accepted
-        ? '🎟️ 查看我的 VIP 通行证 & 再放烟花'
-        : '🎆 好耶！三天全勤赴约！';
+        ? '🎟️ 查看杭州 3.5 天 VIP 通行证 & 再放烟花'
+        : '🎆 好耶！3.5 天全程锁座赴约！';
       acceptBtn.addEventListener('click', () => this._acceptInvitation());
 
       const dodgeZone = document.createElement('div');
